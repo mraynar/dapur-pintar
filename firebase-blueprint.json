@@ -1,0 +1,26 @@
+{
+  "entities": {
+    "SavedRecipe": {
+      "title": "Saved Recipe",
+      "description": "A recipe bookmarked by a user",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "nama": { "type": "string" },
+        "deskripsi": { "type": "string" },
+        "kesulitan": { "type": "string" },
+        "waktuMasak": { "type": "string" },
+        "kalori": { "type": "integer" },
+        "konteksNutrisi": { "type": "string" },
+        "savedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "nama", "savedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/savedRecipes/{recipeId}": {
+      "schema": "SavedRecipe",
+      "description": "Recipes bookmarked by users"
+    }
+  }
+}

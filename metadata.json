@@ -1,0 +1,10 @@
+{
+  "name": "DapurPintar",
+  "description": "Asisten memasak bertenaga AI untuk resep masakan Indonesia berdasarkan bahan yang Anda miliki. Dilengkapi dengan asisten suara cerdas.",
+  "requestFramePermissions": [
+    "microphone",
+    "geolocation",
+    "camera"
+  ],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
