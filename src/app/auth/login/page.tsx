@@ -441,7 +441,7 @@ export default function LoginPage() {
                   }
                 }}
               >
-                {isSubmitting ? "Memproses..." : "Masuk  →"}
+                {isSubmitting ? "Memproses..." : "Masuk"}
               </button>
             </form>
 
