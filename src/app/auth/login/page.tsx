@@ -106,7 +106,7 @@ export default function LoginPage() {
           flexDirection: "column",
           justifyContent: "center",
           alignItems: "flex-start",
-          padding: "64px 56px",
+          padding: "96px 56px 48px",
           position: "relative",
           overflow: "hidden"
         }}>
@@ -141,7 +141,8 @@ export default function LoginPage() {
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
-            marginBottom: "40px",
+            marginTop: "16px",
+            marginBottom: "28px",
             position: "relative",
             zIndex: 10
           }}>
