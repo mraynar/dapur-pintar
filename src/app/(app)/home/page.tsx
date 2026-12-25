@@ -280,9 +280,17 @@ export default function HomePage() {
               ? "md:col-span-5 flex flex-col"
               : "md:col-span-12 grid md:grid-cols-2"
           }
-          style={{ gap: "var(--space-6)", alignItems: "start" }}
+          style={{
+            gap: "var(--space-6)",
+            alignItems: loadingRecipes || recipes.length > 0 ? "start" : "stretch",
+          }}
         >
-          <div className="ios-card-standard flex flex-col" style={{ gap: "var(--space-5)" }}>
+          <div
+            className={`ios-card-standard flex flex-col justify-between ${
+              loadingRecipes || recipes.length > 0 ? "" : "h-full"
+            }`}
+            style={{ gap: "var(--space-5)" }}
+          >
             <div className="flex items-center" style={{ gap: "var(--space-2)" }}>
               <Utensils className="w-4 h-4" style={{ color: "var(--color-brand)" }} />
               <h2 style={{ fontSize: "var(--text-headline)", fontWeight: "var(--weight-semibold)", color: "var(--color-label-primary)" }}>Bahan Makananmu</h2>
@@ -441,7 +449,12 @@ export default function HomePage() {
 
           {/* Location Market Card */}
           {locationData && (
-            <div className="ios-card-standard flex flex-col" style={{ gap: "var(--space-4)" }}>
+            <div
+              className={`ios-card-standard flex flex-col justify-between ${
+                loadingRecipes || recipes.length > 0 ? "" : "h-full"
+              }`}
+              style={{ gap: "var(--space-4)" }}
+            >
               <div className="flex items-center" style={{ gap: "var(--space-2)" }}>
                 <Store className="w-4 h-4" style={{ color: "var(--color-brand)" }} />
                 <h3 style={{ fontSize: "var(--text-subhead)", fontWeight: "var(--weight-bold)", color: "var(--color-label-primary)" }}>Kategori Wilayah</h3>
