@@ -85,12 +85,10 @@ export default function LoginPage() {
         zIndex: 0
       }} />
 
-      <div style={{
-        minHeight: "100vh",
-        backgroundColor: "var(--color-bg-primary)",
-        display: "grid",
-        gridTemplateColumns: "1fr", // default for mobile
-      }} className="md:grid-cols-2 relative z-10">
+      <div
+        style={{ backgroundColor: "var(--color-bg-primary)" }}
+        className="grid grid-cols-1 md:grid-cols-2 min-h-screen md:h-screen md:overflow-hidden relative z-10"
+      >
 
         {/* ── BACK BUTTON ── */}
         <Link 
@@ -192,19 +190,15 @@ export default function LoginPage() {
         </div>
 
         {/* ── RIGHT PANEL (Form Side) ── */}
-        <div style={{
-          display: "flex",
-          flexDirection: "column",
-          justifyContent: "center",
-          alignItems: "center",
-          padding: "40px 24px",
-          backgroundColor: "var(--color-bg-primary)"
-        }} className="md:p-[64px_48px]">
+        <div
+          style={{ backgroundColor: "var(--color-bg-primary)" }}
+          className="flex flex-col justify-center items-center px-6 py-8 md:px-12 md:py-10 overflow-y-auto"
+        >
 
           <div style={{ width: "100%", maxWidth: "380px" }}>
 
             {/* Small Logo (Centered) */}
-            <div className="stagger-1" style={{ display: "flex", alignItems: "center", gap: "10px", marginBottom: "40px", justifyContent: "center" }}>
+            <div className="stagger-1" style={{ display: "flex", alignItems: "center", gap: "10px", marginBottom: "28px", justifyContent: "center" }}>
               <div style={{
                 width: "36px",
                 height: "36px",
