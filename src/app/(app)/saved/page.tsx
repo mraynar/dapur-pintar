@@ -4,8 +4,9 @@ import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useApp } from "@/context/AppContext";
 import { RecipeDetailModal } from "@/components/RecipeDetailModal";
+import { RecipeImage } from "@/components/RecipeImage";
 import type { Recipe } from "@/types/recipe";
-import { Heart, Clock, Flame, Utensils, FolderHeart } from "lucide-react";
+import { Heart, Clock, Flame, FolderHeart } from "lucide-react";
 
 export default function SavedRecipesPage() {
   const router = useRouter();
@@ -90,22 +91,29 @@ export default function SavedRecipesPage() {
               className="ios-card-standard ios-card-clickable flex flex-col justify-between group"
               style={{ padding: "0", overflow: "hidden" }}
             >
-              {/* Image area — NO border-b, shadow lives on the card wrapper only */}
+              {/* Image area */}
               <div
-                className="h-36 flex items-center justify-center relative"
+                className="h-44 relative overflow-hidden"
                 style={{ backgroundColor: "var(--color-brand-tint)" }}
               >
-                <Utensils className="w-10 h-10 group-hover:scale-105 transition-transform" style={{ color: "var(--color-brand)" }} />
+                <RecipeImage
+                  title={recipe.title}
+                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                />
+                <div
+                  className="absolute inset-0 pointer-events-none"
+                  style={{ background: "linear-gradient(to top, rgba(0,0,0,0.22) 0%, transparent 50%)" }}
+                />
                 <button
                   onClick={(e) => { e.stopPropagation(); toggleSaveRecipe(recipe); }}
                   className="absolute flex items-center justify-center"
                   style={{
-                    top: "12px",
-                    right: "12px",
+                    top: "10px",
+                    right: "10px",
                     width: "32px",
                     height: "32px",
                     borderRadius: "var(--radius-sm)",
-                    backgroundColor: "rgba(255,255,255,0.9)",
+                    backgroundColor: "rgba(255,255,255,0.92)",
                     boxShadow: "var(--shadow-xs)",
                     border: "none",
                     cursor: "pointer"
@@ -116,7 +124,7 @@ export default function SavedRecipesPage() {
                 </button>
               </div>
 
-              <div className="p-5 flex-1 flex flex-col justify-between" style={{ gap: "var(--space-4)" }}>
+              <div className="p-4 flex-1 flex flex-col justify-between" style={{ gap: "var(--space-3)" }}>
                 <div className="flex flex-col" style={{ gap: "6px" }}>
                   <h3
                     className="group-hover:text-[var(--color-brand)] transition-colors line-clamp-1"
@@ -124,7 +132,7 @@ export default function SavedRecipesPage() {
                   >
                     {recipe.title}
                   </h3>
-                  <p className="line-clamp-2" style={{ fontSize: "var(--text-footnote)", color: "var(--color-label-secondary)", lineHeight: "var(--leading-normal)" }}>
+                  <p className="line-clamp-2 min-h-[38px]" style={{ fontSize: "var(--text-footnote)", color: "var(--color-label-secondary)", lineHeight: "var(--leading-normal)" }}>
                     {recipe.description}
                   </p>
                 </div>

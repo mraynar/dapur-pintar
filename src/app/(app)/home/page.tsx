@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useRef, useCallback } from "react";
 import { useApp } from "@/context/AppContext";
 import { RecipeDetailModal } from "@/components/RecipeDetailModal";
+import { RecipeImage } from "@/components/RecipeImage";
 import type { Recipe, LocationData, LocationMarket, LocationSupermarket } from "@/types/recipe";
 import {
   Camera,
@@ -404,12 +405,15 @@ export default function HomePage() {
                     className="ios-card-standard ios-card-clickable flex flex-col sm:flex-row group"
                     style={{ gap: "var(--space-5)" }}
                   >
-                    {/* Thumbnail — shadow only on card wrapper */}
+                    {/* Thumbnail */}
                     <div
-                      className="w-full sm:w-28 aspect-video sm:aspect-square rounded-[12px] flex items-center justify-center shrink-0"
+                      className="w-full sm:w-28 aspect-video sm:aspect-square rounded-[12px] overflow-hidden shrink-0"
                       style={{ backgroundColor: "var(--color-brand-tint)" }}
                     >
-                      <Utensils className="w-8 h-8 group-hover:scale-105 transition-transform" style={{ color: "var(--color-brand)" }} />
+                      <RecipeImage
+                        title={recipe.title}
+                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                      />
                     </div>
 
                     <div className="flex-1 flex flex-col justify-between" style={{ gap: "var(--space-3)", padding: "2px 0" }}>
