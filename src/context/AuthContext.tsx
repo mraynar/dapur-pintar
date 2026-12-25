@@ -1,7 +1,7 @@
 "use client";
 
 import React, { createContext, useContext, useEffect, useState } from "react";
-import { onAuthChange } from "@/lib/auth";
+import { onAuthChange, getStoredDemoUser } from "@/lib/auth";
 import { doc, getDoc } from "firebase/firestore";
 import { db } from "@/lib/firebase";
 import { User } from "firebase/auth";
@@ -21,6 +21,25 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    const syncDemoOrGuest = () => {
+      const demoUser = getStoredDemoUser();
+      if (demoUser) {
+        setUser(demoUser);
+        setUserData({
+          uid: demoUser.uid,
+          name: demoUser.displayName || "Chef Demo",
+          email: demoUser.email || "demo@dapurpintar.id",
+          role: "Pemula",
+          avatarId: "chef-budi",
+          isOnboarded: true,
+        });
+      } else {
+        setUser(null);
+        setUserData(null);
+      }
+      setLoading(false);
+    };
+
     const unsubscribe = onAuthChange(async (firebaseUser) => {
       if (firebaseUser) {
         setUser(firebaseUser);
@@ -32,13 +51,17 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         } catch (error) {
           console.error("Error fetching user data from Firestore:", error);
         }
+        setLoading(false);
       } else {
-        setUser(null);
-        setUserData(null);
+        syncDemoOrGuest();
       }
-      setLoading(false);
     });
-    return () => unsubscribe();
+
+    window.addEventListener("dapur-pintar-auth-change", syncDemoOrGuest);
+    return () => {
+      unsubscribe();
+      window.removeEventListener("dapur-pintar-auth-change", syncDemoOrGuest);
+    };
   }, []);
 
   return (

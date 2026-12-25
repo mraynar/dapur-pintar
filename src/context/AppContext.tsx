@@ -73,7 +73,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     if (authLoading) return;
 
     const syncUserData = async () => {
-      if (user) {
+      if (user && !user.uid.startsWith("demo-")) {
         try {
           const favs = await getFavorites(user);
           setSavedRecipes(favs);
@@ -105,7 +105,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     if (cleanItem && !ingredients.includes(cleanItem)) {
       const updated = [...ingredients, cleanItem];
       setIngredients(updated);
-      if (user) {
+      if (user && !user.uid.startsWith("demo-")) {
         await saveIngredient(user, cleanItem);
       }
     }
@@ -125,6 +125,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   const updateProfile = async (data: Partial<UserProfileData>) => {
     if (!user) return;
+    if (user.uid.startsWith("demo-")) return;
     try {
       await firebaseUpdateProfile(user, {
         displayName: data.displayName || user.displayName,
@@ -149,7 +150,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     }
     
     // Cloud sync
-    await toggleFavorite(user, recipe, isSaved);
+    if (!user.uid.startsWith("demo-")) {
+      await toggleFavorite(user, recipe, isSaved);
+    }
     return !isSaved;
   };
 
@@ -164,7 +167,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     else delete updatedPlans[day][mealType];
     
     setMealPlans(updatedPlans);
-    await saveMealPlan(user, getWeekId(), updatedPlans);
+    if (!user.uid.startsWith("demo-")) {
+      await saveMealPlan(user, getWeekId(), updatedPlans);
+    }
   };
 
   // Cooking Assistant Operations
