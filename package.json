@@ -12,6 +12,8 @@
     "@google-cloud/vertexai": "^1.12.0",
     "@google/genai": "^2.6.0",
     "@google/generative-ai": "^0.24.1",
+    "@supabase/ssr": "^0.12.7",
+    "@supabase/supabase-js": "^2.121.0",
     "canvas-confetti": "^1.9.4",
     "firebase": "^12.13.0",
     "firebase-admin": "^13.10.0",

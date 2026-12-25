@@ -1,67 +1,54 @@
 "use client";
 
 import React, { createContext, useContext, useEffect, useState } from "react";
-import { onAuthChange, getStoredDemoUser } from "@/lib/auth";
-import { doc, getDoc } from "firebase/firestore";
-import { db } from "@/lib/firebase";
-import { User } from "firebase/auth";
+import { onAuthChange, type AppUser } from "@/lib/auth";
+import { getUserProfile } from "@/lib/db";
 import type { UserProfileData } from "@/types/recipe";
 
 interface AuthContextType {
-  user: User | null;
+  user: AppUser | null;
   userData: UserProfileData | null;
   loading: boolean;
 }
 
-const AuthContext = createContext<AuthContextType>({ user: null, userData: null, loading: true });
+const AuthContext = createContext<AuthContextType>({
+  user: null,
+  userData: null,
+  loading: true,
+});
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
-  const [user, setUser] = useState<User | null>(null);
+  const [user, setUser] = useState<AppUser | null>(null);
   const [userData, setUserData] = useState<UserProfileData | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const syncDemoOrGuest = () => {
-      const demoUser = getStoredDemoUser();
-      if (demoUser) {
-        setUser(demoUser);
-        setUserData({
-          uid: demoUser.uid,
-          name: demoUser.displayName || "Chef Demo",
-          email: demoUser.email || "demo@dapurpintar.id",
-          role: "Pemula",
-          avatarId: "chef-budi",
-          isOnboarded: true,
-        });
+    const unsubscribe = onAuthChange(async (authUser) => {
+      if (authUser) {
+        setUser(authUser);
+        try {
+          const profile = await getUserProfile(authUser.id);
+          setUserData(
+            profile ?? {
+              uid: authUser.id,
+              name: authUser.displayName || "User Dapur",
+              displayName: authUser.displayName || "User Dapur",
+              email: authUser.email || undefined,
+              role: "Pemula",
+              avatarId: authUser.photoURL || "chef-budi",
+              isOnboarded: true,
+            }
+          );
+        } catch (error) {
+          console.error("Error fetching user data from Supabase:", error);
+        }
       } else {
         setUser(null);
         setUserData(null);
       }
       setLoading(false);
-    };
-
-    const unsubscribe = onAuthChange(async (firebaseUser) => {
-      if (firebaseUser) {
-        setUser(firebaseUser);
-        try {
-          const docSnap = await getDoc(doc(db, "users", firebaseUser.uid));
-          if (docSnap.exists()) {
-            setUserData(docSnap.data() as UserProfileData);
-          }
-        } catch (error) {
-          console.error("Error fetching user data from Firestore:", error);
-        }
-        setLoading(false);
-      } else {
-        syncDemoOrGuest();
-      }
     });
-
-    window.addEventListener("dapur-pintar-auth-change", syncDemoOrGuest);
-    return () => {
-      unsubscribe();
-      window.removeEventListener("dapur-pintar-auth-change", syncDemoOrGuest);
-    };
+    return () => unsubscribe();
   }, []);
 
   return (

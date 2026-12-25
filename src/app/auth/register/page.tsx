@@ -26,11 +26,11 @@ export default function RegisterPage() {
       await registerUser(name, email, password); 
       router.push("/home");
     } catch (err: unknown) {
-      const firebaseErr = err as { code?: string; message?: string };
-      if (firebaseErr.code === "auth/email-already-in-use") {
+      const authErr = err as { code?: string; message?: string };
+      if (authErr.message?.toLowerCase().includes("already registered")) {
         setErrorMsg("Email sudah terdaftar. Silakan masuk.");
       } else {
-        setErrorMsg(firebaseErr.message || "Gagal mendaftar. Silakan coba lagi."); 
+        setErrorMsg(authErr.message || "Gagal mendaftar. Silakan coba lagi.");
       }
     } finally { 
       setIsSubmitting(false); 

@@ -1,22 +1,46 @@
 "use client";
 
 import React, { createContext, useContext, useState, useEffect, useCallback } from "react";
-import { updateProfile as firebaseUpdateProfile, User } from "firebase/auth";
 import { useAuth } from "@/context/AuthContext";
-import { toggleFavorite, saveMealPlan, getFavorites, getMealPlan, saveIngredient, updateUserProfileDoc } from "@/lib/db";
+import { type AppUser } from "@/lib/auth";
+import {
+  toggleFavorite,
+  saveMealPlan,
+  getFavorites,
+  getMealPlan,
+  saveIngredient,
+  deactivateIngredient,
+  updateUserProfileDoc,
+  saveRecipeHistory,
+  getRecipeHistory,
+  saveVisionScan,
+  getVisionScans,
+  startCookingSession,
+  completeCookingSession,
+  getCookingSessions,
+  getIngredientHistory,
+  type RecipeHistoryEntry,
+  type VisionScanEntry,
+  type CookingSessionEntry,
+  type IngredientHistoryEntry,
+} from "@/lib/db";
 import type { Recipe, MealPlans, UserProfileData } from "@/types/recipe";
 
 interface AppContextType {
-  user: User | null;
+  user: AppUser | null;
   loading: boolean;
   ingredients: string[];
   locationContext: string;
   savedRecipes: Recipe[];
   mealPlans: MealPlans;
+  recipeHistory: RecipeHistoryEntry[];
+  visionScans: VisionScanEntry[];
+  cookingSessions: CookingSessionEntry[];
+  ingredientHistory: IngredientHistoryEntry[];
   activeCookingRecipe: Recipe | null;
   activeCookingStep: number;
   isCookingMode: boolean;
-  addIngredient: (ingredient: string) => void;
+  addIngredient: (ingredient: string, source?: "manual" | "vision" | "voice") => void;
   removeIngredient: (ingredient: string) => void;
   clearIngredients: () => void;
   setIngredients: (ingredients: string[]) => void;
@@ -24,14 +48,15 @@ interface AppContextType {
   updateProfile: (data: Partial<UserProfileData>) => Promise<void>;
   toggleSaveRecipe: (recipe: Recipe) => Promise<boolean>;
   updateMealPlan: (day: string, mealType: string, recipe: Recipe | null) => Promise<void>;
+  recordRecipeHistory: (ingredients: string[], locationContext: string, recipes: Recipe[]) => Promise<void>;
+  recordVisionScan: (detectedIngredients: string[]) => Promise<void>;
   startCooking: (recipe: Recipe) => void;
   setActiveCookingStep: (step: number) => void;
-  exitCookingMode: () => void;
+  exitCookingMode: (completed?: boolean) => void;
 }
 
 const AppContext = createContext<AppContextType | undefined>(undefined);
 
-// Helper to get current ISO week
 function getWeekId() {
   const date = new Date();
   const startDate = new Date(date.getFullYear(), 0, 1);
@@ -42,18 +67,22 @@ function getWeekId() {
 
 export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { user, loading: authLoading } = useAuth();
-  
+
   const [loading, setLoading] = useState(true);
   const [ingredients, setIngredientsState] = useState<string[]>([]);
   const [locationContext, setLocationContextState] = useState<string>("DKI Jakarta");
   const [savedRecipes, setSavedRecipes] = useState<Recipe[]>([]);
   const [mealPlans, setMealPlans] = useState<MealPlans>({});
-  
+  const [recipeHistory, setRecipeHistory] = useState<RecipeHistoryEntry[]>([]);
+  const [visionScans, setVisionScans] = useState<VisionScanEntry[]>([]);
+  const [cookingSessions, setCookingSessions] = useState<CookingSessionEntry[]>([]);
+  const [ingredientHistory, setIngredientHistory] = useState<IngredientHistoryEntry[]>([]);
+
   const [activeCookingRecipe, setActiveCookingRecipe] = useState<Recipe | null>(null);
   const [activeCookingStep, setActiveCookingStep] = useState<number>(0);
   const [isCookingMode, setIsCookingMode] = useState<boolean>(false);
+  const [activeCookingSessionId, setActiveCookingSessionId] = useState<string | null>(null);
 
-  // Sync state data on app startup from client local cache if available
   useEffect(() => {
     const hydrateLocalCache = async () => {
       await Promise.resolve();
@@ -68,18 +97,26 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     hydrateLocalCache();
   }, []);
 
-  // Fetch Firestore Data when User Auth state is loaded
   useEffect(() => {
     if (authLoading) return;
 
     const syncUserData = async () => {
-      if (user && !user.uid.startsWith("demo-")) {
+      if (user) {
         try {
-          const favs = await getFavorites(user);
+          const [favs, meals, rHistory, vScans, cSessions, iHistory] = await Promise.all([
+            getFavorites(user),
+            getMealPlan(user, getWeekId()),
+            getRecipeHistory(user),
+            getVisionScans(user),
+            getCookingSessions(user),
+            getIngredientHistory(user),
+          ]);
           setSavedRecipes(favs);
-
-          const meals = await getMealPlan(user, getWeekId());
           setMealPlans(meals);
+          setRecipeHistory(rHistory);
+          setVisionScans(vScans);
+          setCookingSessions(cSessions);
+          setIngredientHistory(iHistory);
         } catch (error) {
           console.error("Failed to load user cloud data:", error);
         } finally {
@@ -89,6 +126,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         await Promise.resolve();
         setSavedRecipes([]);
         setMealPlans({});
+        setRecipeHistory([]);
+        setVisionScans([]);
+        setCookingSessions([]);
+        setIngredientHistory([]);
         setLoading(false);
       }
     };
@@ -100,20 +141,24 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     localStorage.setItem("dapur_pintar_active_ingredients", JSON.stringify(newIngredients));
   };
 
-  const addIngredient = async (item: string) => {
+  const addIngredient = async (item: string, source: "manual" | "vision" | "voice" = "manual") => {
     const cleanItem = item.trim().toLowerCase();
     if (cleanItem && !ingredients.includes(cleanItem)) {
       const updated = [...ingredients, cleanItem];
       setIngredients(updated);
-      if (user && !user.uid.startsWith("demo-")) {
-        await saveIngredient(user, cleanItem);
+      if (user) {
+        await saveIngredient(user, cleanItem, source);
+        getIngredientHistory(user).then(setIngredientHistory).catch(() => {});
       }
     }
   };
 
   const removeIngredient = (item: string) => {
-    const updated = ingredients.filter(i => i !== item);
+    const updated = ingredients.filter((i) => i !== item);
     setIngredients(updated);
+    if (user) {
+      deactivateIngredient(user, item).catch(() => {});
+    }
   };
 
   const clearIngredients = () => setIngredients([]);
@@ -125,89 +170,122 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   const updateProfile = async (data: Partial<UserProfileData>) => {
     if (!user) return;
-    if (user.uid.startsWith("demo-")) return;
     try {
-      await firebaseUpdateProfile(user, {
-        displayName: data.displayName || user.displayName,
-        photoURL: data.avatarId || user.photoURL,
-      });
       await updateUserProfileDoc(user, data);
     } catch (error) {
       console.error("Failed to update profile", error);
     }
   };
 
-  // Saved Recipes
   const toggleSaveRecipe = async (recipe: Recipe): Promise<boolean> => {
     if (!user) return false;
-    const isSaved = savedRecipes.some(r => r.id === recipe.id);
-    
-    // Optimistic UI update
+    const isSaved = savedRecipes.some((r) => r.id === recipe.id);
+
     if (isSaved) {
-      setSavedRecipes(savedRecipes.filter(r => r.id !== recipe.id));
+      setSavedRecipes(savedRecipes.filter((r) => r.id !== recipe.id));
     } else {
       setSavedRecipes([{ ...recipe, savedAt: Date.now() }, ...savedRecipes]);
     }
-    
-    // Cloud sync
-    if (!user.uid.startsWith("demo-")) {
-      await toggleFavorite(user, recipe, isSaved);
-    }
+
+    await toggleFavorite(user, recipe, isSaved);
     return !isSaved;
   };
 
-  // Meal Planner Operations
   const updateMealPlan = async (day: string, mealType: string, recipe: Recipe | null) => {
     if (!user) return;
     const updatedPlans: MealPlans = { ...mealPlans };
-    
+
     if (!updatedPlans[day]) updatedPlans[day] = {};
     else updatedPlans[day] = { ...updatedPlans[day] };
     if (recipe) updatedPlans[day][mealType] = recipe;
     else delete updatedPlans[day][mealType];
-    
+
     setMealPlans(updatedPlans);
-    if (!user.uid.startsWith("demo-")) {
-      await saveMealPlan(user, getWeekId(), updatedPlans);
-    }
+    await saveMealPlan(user, getWeekId(), updatedPlans);
   };
 
-  // Cooking Assistant Operations
+  const recordRecipeHistory = async (
+    usedIngredients: string[],
+    locContext: string,
+    generatedRecipes: Recipe[]
+  ) => {
+    if (!user) return;
+    await saveRecipeHistory(user, usedIngredients, locContext, generatedRecipes);
+    getRecipeHistory(user).then(setRecipeHistory).catch(() => {});
+  };
+
+  const recordVisionScan = async (detectedIngredients: string[]) => {
+    if (!user) return;
+    await saveVisionScan(user, detectedIngredients);
+    getVisionScans(user).then(setVisionScans).catch(() => {});
+  };
+
   const startCooking = (recipe: Recipe) => {
     setActiveCookingRecipe(recipe);
     setActiveCookingStep(0);
     setIsCookingMode(true);
+    if (user) {
+      startCookingSession(user, recipe)
+        .then((sessionId) => {
+          setActiveCookingSessionId(sessionId);
+          getCookingSessions(user).then(setCookingSessions).catch(() => {});
+        })
+        .catch(() => {});
+    }
   };
 
-  const exitCookingMode = () => {
+  const exitCookingMode = (completed = false) => {
+    if (activeCookingSessionId) {
+      const stepsDone = completed
+        ? activeCookingRecipe?.instructions?.length || activeCookingStep + 1
+        : activeCookingStep;
+      completeCookingSession(
+        activeCookingSessionId,
+        stepsDone,
+        completed ? "completed" : "abandoned"
+      )
+        .then(() => {
+          if (user) getCookingSessions(user).then(setCookingSessions).catch(() => {});
+        })
+        .catch(() => {});
+      setActiveCookingSessionId(null);
+    }
     setActiveCookingRecipe(null);
     setActiveCookingStep(0);
     setIsCookingMode(false);
   };
 
   return (
-    <AppContext.Provider value={{
-      user, // Still provided for backward compatibility where useAuth() wasn't added yet
-      loading: loading || authLoading,
-      ingredients,
-      locationContext,
-      savedRecipes,
-      mealPlans,
-      activeCookingRecipe,
-      activeCookingStep,
-      isCookingMode,
-      addIngredient,
-      removeIngredient,
-      clearIngredients,
-      setIngredients,
-      setLocationContext,
-      updateProfile,
-      toggleSaveRecipe,
-      updateMealPlan,
-      startCooking,
-      setActiveCookingStep,
-      exitCookingMode
-    }}>
+    <AppContext.Provider
+      value={{
+        user,
+        loading: loading || authLoading,
+        ingredients,
+        locationContext,
+        savedRecipes,
+        mealPlans,
+        recipeHistory,
+        visionScans,
+        cookingSessions,
+        ingredientHistory,
+        activeCookingRecipe,
+        activeCookingStep,
+        isCookingMode,
+        addIngredient,
+        removeIngredient,
+        clearIngredients,
+        setIngredients,
+        setLocationContext,
+        updateProfile,
+        toggleSaveRecipe,
+        updateMealPlan,
+        recordRecipeHistory,
+        recordVisionScan,
+        startCooking,
+        setActiveCookingStep,
+        exitCookingMode,
+      }}
+    >
       {children}
     </AppContext.Provider>
   );

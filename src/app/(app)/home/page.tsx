@@ -30,7 +30,9 @@ export default function HomePage() {
     locationContext,
     setLocationContext,
     toggleSaveRecipe,
-    savedRecipes
+    savedRecipes,
+    recordRecipeHistory,
+    recordVisionScan
   } = useApp();
 
   const [inputVal, setInputVal] = useState("");
@@ -105,7 +107,8 @@ export default function HomePage() {
           if (res.ok) {
             const data = await res.json();
             if (data.ingredients && Array.isArray(data.ingredients)) {
-              data.ingredients.forEach((ing: string) => addIngredient(ing));
+              data.ingredients.forEach((ing: string) => addIngredient(ing, "vision"));
+              recordVisionScan(data.ingredients);
             }
           } else {
             setErrorMsg("Gagal memindai foto. Silakan coba unggah foto lain.");
@@ -127,7 +130,11 @@ export default function HomePage() {
       });
       if (res.ok) {
         const data = await res.json();
-        setRecipes(data.recipes || []);
+        const generated = data.recipes || [];
+        setRecipes(generated);
+        if (generated.length > 0) {
+          recordRecipeHistory(ingredients, locationContext, generated);
+        }
       } else {
         const errData = await res.json();
         setErrorMsg(errData.error || "Gagal mendapatkan resep. Pastikan API key Anda aktif.");

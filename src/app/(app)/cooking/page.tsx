@@ -89,7 +89,7 @@ export default function CookingPage() {
   const handleFinish = useCallback(() => {
     speakText("Selamat! Anda telah menyelesaikan seluruh langkah memasak. Selamat menikmati hidangan!");
     confetti({ particleCount: 150, spread: 80, origin: { y: 0.6 } });
-    setTimeout(() => { exitCookingMode(); router.push("/home"); }, 4500);
+    setTimeout(() => { exitCookingMode(true); router.push("/home"); }, 4500);
   }, [exitCookingMode, router, speakText]);
 
   const handleNext = useCallback(() => {

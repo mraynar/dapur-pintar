@@ -1,117 +1,119 @@
-import {
-  createUserWithEmailAndPassword,
-  signInWithEmailAndPassword,
-  signInWithPopup,
-  GoogleAuthProvider,
-  signOut,
-  onAuthStateChanged,
-  updateProfile,
-  User
-} from "firebase/auth";
-import { auth, db } from "./firebase";
-import { doc, setDoc, getDoc, serverTimestamp } from "firebase/firestore";
+import { createClient } from "@/utils/supabase/client";
+import type { User as SupabaseUser } from "@supabase/supabase-js";
 
-// REGISTER
-export async function registerUser(name: string, email: string, password: string): Promise<User> {
-  const userCredential = await createUserWithEmailAndPassword(auth, email, password);
-  const user = userCredential.user;
-
-  await updateProfile(user, { displayName: name });
-
-  // Create user document in Firestore
-  await setDoc(doc(db, "users", user.uid), {
-    uid: user.uid,
-    name: name,
-    email: email,
-    createdAt: serverTimestamp(),
-    role: "Pemula",
-    location: null,
-    favoriteRecipes: [],
-    mealPlan: {},
-  });
-
-  return user;
+export interface AppUser {
+  id: string;
+  uid: string;
+  email: string | null;
+  displayName: string | null;
+  photoURL: string | null;
 }
 
-export const DEMO_EMAIL = "demo@dapurpintar.id";
-export const DEMO_PASSWORD = "DapurPintar2026!";
-export const DEMO_USER_STORAGE_KEY = "dapur_pintar_demo_user";
+function mapSupabaseUser(user: SupabaseUser | null): AppUser | null {
+  if (!user) return null;
+  const meta = user.user_metadata || {};
+  return {
+    id: user.id,
+    uid: user.id,
+    email: user.email ?? null,
+    displayName: (meta.name as string) || (meta.full_name as string) || user.email?.split("@")[0] || "User Dapur",
+    photoURL: (meta.avatar_id as string) || (meta.avatar_url as string) || "chef-budi",
+  };
+}
 
-export function getStoredDemoUser(): User | null {
-  if (typeof window === "undefined") return null;
-  const raw = localStorage.getItem(DEMO_USER_STORAGE_KEY);
-  if (!raw) return null;
-  try {
-    return JSON.parse(raw) as User;
-  } catch {
-    return null;
+// REGISTER
+export async function registerUser(name: string, email: string, password: string): Promise<AppUser> {
+  const supabase = createClient();
+  const { data, error } = await supabase.auth.signUp({
+    email,
+    password,
+    options: {
+      data: {
+        name,
+        full_name: name,
+      },
+    },
+  });
+
+  if (error) {
+    throw error;
   }
+
+  const mapped = mapSupabaseUser(data.user);
+  if (!mapped) {
+    throw new Error("Gagal membuat akun Supabase.");
+  }
+
+  // Ensure profile row exists if table is ready
+  await supabase
+    .from("profiles")
+    .upsert({
+      id: mapped.id,
+      name,
+      email,
+      role: "Pemula",
+    })
+    .then(() => undefined, () => undefined);
+
+  return mapped;
 }
 
 // LOGIN
-export async function loginUser(email: string, password: string): Promise<User> {
-  try {
-    const userCredential = await signInWithEmailAndPassword(auth, email, password);
-    return userCredential.user;
-  } catch (err: unknown) {
-    const code = (err as { code?: string }).code || "";
-    const isDemoCreds = email.trim() === DEMO_EMAIL && password === DEMO_PASSWORD;
-    const isKeyOrDemoFallback =
-      isDemoCreds &&
-      (code.includes("api-key-expired") ||
-        code.includes("invalid-api-key") ||
-        code === "auth/user-not-found" ||
-        code === "auth/invalid-credential");
+export async function loginUser(email: string, password: string): Promise<AppUser> {
+  const supabase = createClient();
+  const { data, error } = await supabase.auth.signInWithPassword({
+    email,
+    password,
+  });
 
-    if (isKeyOrDemoFallback && typeof window !== "undefined") {
-      const demoUser = {
-        uid: "demo-user-dapurpintar",
-        email: DEMO_EMAIL,
-        displayName: "Chef Demo",
-        photoURL: "chef-budi",
-      } as User;
-      localStorage.setItem(DEMO_USER_STORAGE_KEY, JSON.stringify(demoUser));
-      window.dispatchEvent(new Event("dapur-pintar-auth-change"));
-      return demoUser;
-    }
-    throw err;
+  if (error) {
+    throw error;
   }
+
+  const mapped = mapSupabaseUser(data.user);
+  if (!mapped) {
+    throw new Error("Gagal masuk ke akun Supabase.");
+  }
+  return mapped;
 }
 
 // GOOGLE LOGIN
-export async function loginWithGoogle(): Promise<User> {
-  const provider = new GoogleAuthProvider();
-  const userCredential = await signInWithPopup(auth, provider);
-  const user = userCredential.user;
+export async function loginWithGoogle(): Promise<void> {
+  const supabase = createClient();
+  const redirectTo =
+    typeof window !== "undefined" ? `${window.location.origin}/home` : undefined;
 
-  // Create user doc if first time login
-  const userDoc = await getDoc(doc(db, "users", user.uid));
-  if (!userDoc.exists()) {
-    await setDoc(doc(db, "users", user.uid), {
-      uid: user.uid,
-      name: user.displayName || "User Dapur",
-      email: user.email,
-      createdAt: serverTimestamp(),
-      role: "Pemula",
-      location: null,
-      favoriteRecipes: [],
-      mealPlan: {},
-    });
+  const { error } = await supabase.auth.signInWithOAuth({
+    provider: "google",
+    options: { redirectTo },
+  });
+
+  if (error) {
+    throw error;
   }
-
-  return user;
 }
 
 // LOGOUT
 export async function logoutUser(): Promise<void> {
-  if (typeof window !== "undefined") {
-    localStorage.removeItem(DEMO_USER_STORAGE_KEY);
-    window.dispatchEvent(new Event("dapur-pintar-auth-change"));
-  }
-  await signOut(auth).catch(() => {});
+  const supabase = createClient();
+  await supabase.auth.signOut();
 }
 
 // AUTH STATE LISTENER
-export function onAuthChange(callback: (user: User | null) => void) {
-  return onAuthStateChanged(auth, callback);
+export function onAuthChange(callback: (user: AppUser | null) => void) {
+  const supabase = createClient();
+
+  supabase.auth.getUser().then(({ data }) => {
+    callback(mapSupabaseUser(data.user));
+  });
+
+  const {
+    data: { subscription },
+  } = supabase.auth.onAuthStateChange((_event, session) => {
+    callback(mapSupabaseUser(session?.user ?? null));
+  });
+
+  return () => {
+    subscription.unsubscribe();
+  };
 }

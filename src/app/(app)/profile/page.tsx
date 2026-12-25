@@ -5,12 +5,12 @@ import { useRouter } from "next/navigation";
 import { useApp } from "@/context/AppContext";
 import { useAuth } from "@/context/AuthContext";
 import { AVATAR_LIST } from "@/lib/avatars";
-import { ChefHat, Check, Sparkles, Sliders, ShieldCheck, Save } from "lucide-react";
+import { ChefHat, Check, Sparkles, Sliders, ShieldCheck, Save, History, Camera, Utensils } from "lucide-react";
 import confetti from "canvas-confetti";
 
 export default function ProfilePage() {
   const router = useRouter();
-  const { user, updateProfile } = useApp();
+  const { user, updateProfile, recipeHistory, visionScans, cookingSessions, ingredientHistory } = useApp();
   const { userData } = useAuth();
 
   const [displayName, setDisplayName] = useState(user?.displayName || userData?.displayName || "");
@@ -316,6 +316,98 @@ export default function ProfilePage() {
         </div>
 
       </form>
+
+      {/* Riwayat Aktivitas Supabase */}
+      <div className="ios-card-standard flex flex-col" style={{ gap: "var(--space-5)", padding: "var(--space-6)" }}>
+        <div className="flex items-center justify-between flex-wrap" style={{ gap: "var(--space-2)" }}>
+          <div className="flex items-center" style={{ gap: "var(--space-2)" }}>
+            <History className="w-4 h-4" style={{ color: "var(--color-brand)" }} />
+            <h2 style={{ fontSize: "var(--text-title-3)", fontWeight: "var(--weight-bold)", color: "var(--color-label-primary)" }}>
+              Riwayat Aktivitas Dapur
+            </h2>
+          </div>
+          <span className="ios-tag-brand" style={{ fontSize: "10px", padding: "2px 10px" }}>
+            Tersinkronisasi ke Supabase
+          </span>
+        </div>
+
+        <div className="grid md:grid-cols-3" style={{ gap: "var(--space-4)" }}>
+          {/* Recipe Generation History */}
+          <div className="ios-card-inset flex flex-col" style={{ gap: "var(--space-2)" }}>
+            <div className="flex items-center justify-between">
+              <span className="flex items-center gap-1.5" style={{ fontSize: "var(--text-footnote)", fontWeight: "var(--weight-bold)", color: "var(--color-label-primary)" }}>
+                <Sparkles className="w-3.5 h-3.5" style={{ color: "var(--color-brand)" }} />
+                Rekomendasi Resep AI
+              </span>
+              <span style={{ fontSize: "11px", color: "var(--color-label-secondary)" }}>{recipeHistory.length} sesi</span>
+            </div>
+            {recipeHistory.length === 0 ? (
+              <p style={{ fontSize: "11px", color: "var(--color-label-secondary)" }}>Belum ada riwayat pencarian resep.</p>
+            ) : (
+              recipeHistory.slice(0, 4).map((item) => (
+                <div key={item.id} style={{ fontSize: "11px", padding: "6px 8px", borderRadius: "var(--radius-sm)", backgroundColor: "var(--color-bg-primary)" }}>
+                  <p style={{ fontWeight: "var(--weight-semibold)", color: "var(--color-label-primary)" }}>
+                    {item.ingredients.slice(0, 3).join(", ")}
+                  </p>
+                  <p style={{ fontSize: "10px", color: "var(--color-label-secondary)" }}>
+                    {item.recipes?.length || 0} resep • {item.location_context}
+                  </p>
+                </div>
+              ))
+            )}
+          </div>
+
+          {/* Vision Scans History */}
+          <div className="ios-card-inset flex flex-col" style={{ gap: "var(--space-2)" }}>
+            <div className="flex items-center justify-between">
+              <span className="flex items-center gap-1.5" style={{ fontSize: "var(--text-footnote)", fontWeight: "var(--weight-bold)", color: "var(--color-label-primary)" }}>
+                <Camera className="w-3.5 h-3.5" style={{ color: "var(--color-accent)" }} />
+                Pindai Bahan Kamera
+              </span>
+              <span style={{ fontSize: "11px", color: "var(--color-label-secondary)" }}>{visionScans.length} scan</span>
+            </div>
+            {visionScans.length === 0 ? (
+              <p style={{ fontSize: "11px", color: "var(--color-label-secondary)" }}>Belum ada riwayat pindai foto bahan.</p>
+            ) : (
+              visionScans.slice(0, 4).map((scan) => (
+                <div key={scan.id} style={{ fontSize: "11px", padding: "6px 8px", borderRadius: "var(--radius-sm)", backgroundColor: "var(--color-bg-primary)" }}>
+                  <p style={{ fontWeight: "var(--weight-semibold)", color: "var(--color-label-primary)" }}>
+                    {scan.detected_ingredients.slice(0, 4).join(", ")}
+                  </p>
+                  <p style={{ fontSize: "10px", color: "var(--color-label-secondary)" }}>
+                    {new Date(scan.created_at).toLocaleDateString("id-ID")}
+                  </p>
+                </div>
+              ))
+            )}
+          </div>
+
+          {/* Cooking Sessions History */}
+          <div className="ios-card-inset flex flex-col" style={{ gap: "var(--space-2)" }}>
+            <div className="flex items-center justify-between">
+              <span className="flex items-center gap-1.5" style={{ fontSize: "var(--text-footnote)", fontWeight: "var(--weight-bold)", color: "var(--color-label-primary)" }}>
+                <Utensils className="w-3.5 h-3.5" style={{ color: "var(--color-success)" }} />
+                Sesi Memasak ({ingredientHistory.length} bahan)
+              </span>
+              <span style={{ fontSize: "11px", color: "var(--color-label-secondary)" }}>{cookingSessions.length} sesi</span>
+            </div>
+            {cookingSessions.length === 0 ? (
+              <p style={{ fontSize: "11px", color: "var(--color-label-secondary)" }}>Belum ada riwayat mode memasak.</p>
+            ) : (
+              cookingSessions.slice(0, 4).map((sess) => (
+                <div key={sess.id} style={{ fontSize: "11px", padding: "6px 8px", borderRadius: "var(--radius-sm)", backgroundColor: "var(--color-bg-primary)" }}>
+                  <p style={{ fontWeight: "var(--weight-semibold)", color: "var(--color-label-primary)" }}>
+                    {sess.recipe_title}
+                  </p>
+                  <p style={{ fontSize: "10px", color: "var(--color-label-secondary)" }}>
+                    {sess.status === "completed" ? "Selesai" : "Berlangsung"} • {sess.completed_steps}/{sess.total_steps} langkah
+                  </p>
+                </div>
+              ))
+            )}
+          </div>
+        </div>
+      </div>
     </div>
   );
 }
