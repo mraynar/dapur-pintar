@@ -445,8 +445,8 @@ export default function LandingPage() {
       </section>
 
       {/* ── 8. FOOTER ── */}
-      <footer className="w-full" style={{ backgroundColor: "var(--color-bg-secondary)", borderTop: "0.5px solid var(--color-separator)", padding: "48px 0 32px" }}>
-        <div className="ios-section grid grid-cols-2 md:grid-cols-5" style={{ gap: "var(--space-8)", marginBottom: "var(--space-8)" }}>
+      <footer className="w-full" style={{ backgroundColor: "var(--color-bg-secondary)", borderTop: "0.5px solid var(--color-separator)", padding: "28px 0 20px" }}>
+        <div className="grid grid-cols-2 md:grid-cols-5" style={{ maxWidth: "1200px", margin: "0 auto var(--space-6)", padding: "0 var(--space-6)", gap: "var(--space-6)" }}>
 
           <div className="col-span-2 flex flex-col" style={{ gap: "var(--space-4)" }}>
             <div className="flex items-center gap-2.5">
@@ -504,7 +504,7 @@ export default function LandingPage() {
 
         </div>
 
-        <div className="ios-section" style={{ borderTop: "0.5px solid var(--color-separator)", paddingTop: "var(--space-6)", display: "flex", flexDirection: "row", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: "var(--space-4)" }}>
+        <div style={{ maxWidth: "1200px", margin: "0 auto", padding: "var(--space-4) var(--space-6) 0", borderTop: "0.5px solid var(--color-separator)", display: "flex", flexDirection: "row", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: "var(--space-3)" }}>
           <p style={{ fontSize: "var(--text-caption)", color: "var(--color-label-secondary)" }}>
             &copy; 2026 DapurPintar — JuaraVibeCoding Project. Dibuat dengan dedikasi penuh di Indonesia.
           </p>
