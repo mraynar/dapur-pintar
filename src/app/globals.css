@@ -1,26 +1,785 @@
 @import "tailwindcss";
 
+/* ─────────────────────────────────────────────────────────
+   TAILWIND 4 THEME — tokens available as Tailwind utilities
+   ───────────────────────────────────────────────────────── */
+@theme {
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", sans-serif;
+
+  /* Colors */
+  --color-bg-primary:          #F2F2F7;
+  --color-bg-secondary:        #FFFFFF;
+  --color-bg-tertiary:         #F2F2F7;
+  --color-bg-elevated:         #FFFFFF;
+
+  --color-brand:               #2E7D52;
+  --color-brand-hover:         #246644;
+  --color-brand-active:        #1D5438;
+  --color-brand-tint:          #EBF5EF;
+  --color-brand-glow:          rgba(46,125,82,0.15);
+
+  --color-accent:              #D4813A;
+  --color-accent-tint:         #FDF3E9;
+
+  --color-label-primary:       #1A1F1A;
+  --color-label-secondary:     #6B7A6E;
+  --color-label-tertiary:      #A0ADA3;
+  --color-label-quaternary:    #C7D0C9;
+  --color-label-inverted:      #FFFFFF;
+
+  --color-success:             #34C759;
+  --color-success-tint:        #E8F9ED;
+  --color-warning:             #FF9500;
+  --color-warning-tint:        #FFF3E0;
+  --color-error:               #FF3B30;
+  --color-error-tint:          #FFEBEA;
+  --color-info:                #007AFF;
+  --color-info-tint:           #E5F1FF;
+
+  --color-separator:           rgba(60,60,67,0.12);
+  --color-separator-opaque:    #E8EDE9;
+
+  /* Shadows */
+  --shadow-xs:    0 1px 3px rgba(0,0,0,0.06);
+  --shadow-sm:    0 2px 8px rgba(0,0,0,0.07);
+  --shadow-md:    0 4px 20px rgba(0,0,0,0.08);
+  --shadow-lg:    0 8px 40px rgba(0,0,0,0.10);
+  --shadow-xl:    0 20px 64px rgba(0,0,0,0.12);
+  --shadow-brand: 0 4px 20px rgba(46,125,82,0.20);
+
+  /* Spacing — 8px grid */
+  --space-1:   4px;
+  --space-2:   8px;
+  --space-3:   12px;
+  --space-4:   16px;
+  --space-5:   20px;
+  --space-6:   24px;
+  --space-8:   32px;
+  --space-10:  40px;
+  --space-12:  48px;
+  --space-16:  64px;
+  --space-20:  80px;
+  --space-24:  96px;
+
+  /* Border Radius */
+  --radius-sm:   8px;
+  --radius-md:   12px;
+  --radius-lg:   16px;
+  --radius-xl:   20px;
+  --radius-2xl:  28px;
+  --radius-full: 980px;
+
+  /* Transitions */
+  --ease-ios:       cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  --duration-fast:  150ms;
+  --duration-base:  200ms;
+  --duration-slow:  350ms;
+  --duration-enter: 500ms;
+}
+
+/* ─────────────────────────────────────────────────────────
+   :ROOT — plain CSS vars for use in inline styles / JSX
+   ───────────────────────────────────────────────────────── */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* ── Typography ── */
+  --text-large-title:  34px;
+  --text-title-1:      28px;
+  --text-title-2:      22px;
+  --text-title-3:      20px;
+  --text-headline:     17px;
+  --text-body:         17px;
+  --text-callout:      16px;
+  --text-subhead:      15px;
+  --text-footnote:     13px;
+  --text-caption:      12px;
+
+  --weight-bold:       700;
+  --weight-semibold:   600;
+  --weight-medium:     500;
+  --weight-regular:    400;
+
+  --tracking-tight:   -1.5px;
+  --tracking-snug:    -0.5px;
+  --tracking-normal:   0px;
+  --tracking-wide:     0.8px;
+  --tracking-wider:    1.2px;
+
+  --leading-tight:    1.05;
+  --leading-normal:   1.6;
+
+  /* ── Mirror all color/shadow/space tokens for JSX inline styles ── */
+  --color-bg-primary:          #F2F2F7;
+  --color-bg-secondary:        #FFFFFF;
+  --color-bg-tertiary:         #F2F2F7;
+  --color-bg-elevated:         #FFFFFF;
+
+  --color-brand:               #2E7D52;
+  --color-brand-hover:         #246644;
+  --color-brand-active:        #1D5438;
+  --color-brand-tint:          #EBF5EF;
+  --color-brand-glow:          rgba(46,125,82,0.15);
+
+  --color-accent:              #D4813A;
+  --color-accent-tint:         #FDF3E9;
+
+  --color-label-primary:       #1A1F1A;
+  --color-label-secondary:     #6B7A6E;
+  --color-label-tertiary:      #A0ADA3;
+  --color-label-quaternary:    #C7D0C9;
+  --color-label-inverted:      #FFFFFF;
+
+  --color-success:             #34C759;
+  --color-success-tint:        #E8F9ED;
+  --color-warning:             #FF9500;
+  --color-warning-tint:        #FFF3E0;
+  --color-error:               #FF3B30;
+  --color-error-tint:          #FFEBEA;
+  --color-info:                #007AFF;
+  --color-info-tint:           #E5F1FF;
+
+  --color-separator:           rgba(60,60,67,0.12);
+  --color-separator-opaque:    #E8EDE9;
+
+  --shadow-xs:    0 1px 3px rgba(0,0,0,0.06);
+  --shadow-sm:    0 2px 8px rgba(0,0,0,0.07);
+  --shadow-md:    0 4px 20px rgba(0,0,0,0.08);
+  --shadow-lg:    0 8px 40px rgba(0,0,0,0.10);
+  --shadow-xl:    0 20px 64px rgba(0,0,0,0.12);
+  --shadow-brand: 0 4px 20px rgba(46,125,82,0.20);
+
+  --space-1:   4px;
+  --space-2:   8px;
+  --space-3:   12px;
+  --space-4:   16px;
+  --space-5:   20px;
+  --space-6:   24px;
+  --space-8:   32px;
+  --space-10:  40px;
+  --space-12:  48px;
+  --space-16:  64px;
+  --space-20:  80px;
+  --space-24:  96px;
+
+  --radius-sm:   8px;
+  --radius-md:   12px;
+  --radius-lg:   16px;
+  --radius-xl:   20px;
+  --radius-2xl:  28px;
+  --radius-full: 980px;
+
+  --ease-ios:       cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  --duration-fast:  150ms;
+  --duration-base:  200ms;
+  --duration-slow:  350ms;
+  --duration-enter: 500ms;
+
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", sans-serif;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+/* ─────────────────────────────────────────────────────────
+   BASE STYLES
+   ───────────────────────────────────────────────────────── */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html, body {
+  font-family: var(--font-sans);
+  background-color: var(--color-bg-primary);
+  color: var(--color-label-primary);
+  font-size: var(--text-body);
+  line-height: var(--leading-normal);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-feature-settings: "kern" 1;
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* Premium scrollbar */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(0,0,0,0.08); border-radius: 9999px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(0,0,0,0.15); }
+
+/* Hide scrollbar utility (keep scroll, hide bar) */
+.no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+
+/* ─────────────────────────────────────────────────────────
+   1. NAVIGATION / HEADER
+   ───────────────────────────────────────────────────────── */
+.ios-nav-header {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  height: 64px;
+  background: rgba(242,242,247,0.85);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  box-shadow: 0 0.5px 0 var(--color-separator);
+  padding: 0 var(--space-12);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.ios-nav-logo {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background-color: var(--color-brand);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.ios-nav-brand-name {
+  font-size: 17px;
+  font-weight: var(--weight-semibold);
+  color: var(--color-label-primary);
+  letter-spacing: var(--tracking-snug);
+}
+
+.ios-nav-link {
+  font-size: 15px;
+  font-weight: var(--weight-regular);
+  color: var(--color-label-secondary);
+  transition: color var(--duration-fast) var(--ease-ios);
+  text-decoration: none;
+}
+.ios-nav-link:hover { color: var(--color-brand); }
+
+/* ─────────────────────────────────────────────────────────
+   2. BUTTONS
+   ───────────────────────────────────────────────────────── */
+.ios-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-brand);
+  color: var(--color-label-inverted);
+  height: 52px;
+  padding: 0 var(--space-8);
+  border-radius: var(--radius-md);
+  font-size: var(--text-headline);
+  font-weight: var(--weight-semibold);
+  box-shadow: var(--shadow-brand);
+  border: none;
+  transition: all var(--duration-base) var(--ease-ios);
+  cursor: pointer;
+  outline: none;
+  text-decoration: none;
+  font-family: var(--font-sans);
+}
+.ios-btn-primary:hover {
+  background: var(--color-brand-hover);
+  transform: translateY(-1px);
+  color: var(--color-label-inverted);
+}
+.ios-btn-primary:active {
+  transform: scale(0.97);
+  transition-duration: 100ms;
+}
+
+.ios-btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-bg-secondary);
+  color: var(--color-label-primary);
+  height: 52px;
+  padding: 0 var(--space-6);
+  border-radius: var(--radius-md);
+  font-size: var(--text-headline);
+  font-weight: var(--weight-medium);
+  box-shadow: var(--shadow-sm);
+  border: none;
+  transition: all var(--duration-base) var(--ease-ios);
+  cursor: pointer;
+  outline: none;
+  text-decoration: none;
+  font-family: var(--font-sans);
+}
+.ios-btn-secondary:hover {
+  box-shadow: var(--shadow-md);
+  color: var(--color-label-primary);
+}
+.ios-btn-secondary:active {
+  transform: scale(0.97);
+  transition-duration: 100ms;
+}
+
+.ios-btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  color: var(--color-label-secondary);
+  height: 44px;
+  padding: 0 var(--space-4);
+  border-radius: var(--radius-sm);
+  border: none;
+  transition: all var(--duration-base) var(--ease-ios);
+  cursor: pointer;
+  outline: none;
+  text-decoration: none;
+  font-family: var(--font-sans);
+}
+.ios-btn-ghost:hover { background: rgba(0,0,0,0.05); }
+
+.ios-btn-danger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-error-tint);
+  color: var(--color-error);
+  height: 52px;
+  padding: 0 var(--space-6);
+  border-radius: var(--radius-md);
+  font-size: var(--text-headline);
+  font-weight: var(--weight-medium);
+  border: none;
+  transition: all var(--duration-base) var(--ease-ios);
+  cursor: pointer;
+  outline: none;
+  text-decoration: none;
+  font-family: var(--font-sans);
+}
+.ios-btn-danger:hover { background: #ffd5d3; color: var(--color-error); }
+.ios-btn-danger:active { transform: scale(0.97); transition-duration: 100ms; }
+
+/* Modifier: Small — applies to any btn variant */
+.ios-btn-small {
+  height: 36px;
+  padding: 0 var(--space-4);
+  border-radius: var(--radius-sm);
+  font-size: var(--text-footnote);
+  font-weight: var(--weight-semibold);
+}
+
+/* Pill CTA — nav bar primary action */
+.ios-btn-pill-cta {
+  height: 36px;
+  padding: 0 var(--space-5);
+  border-radius: var(--radius-full);
+  background: var(--color-brand);
+  color: var(--color-label-inverted);
+  font-size: var(--text-subhead);
+  font-weight: var(--weight-semibold);
+  border: none;
+  box-shadow: var(--shadow-sm);
+  transition: all var(--duration-base) var(--ease-ios);
+  cursor: pointer;
+  outline: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  font-family: var(--font-sans);
+}
+.ios-btn-pill-cta:hover { background: var(--color-brand-hover); color: var(--color-label-inverted); }
+
+/* ─────────────────────────────────────────────────────────
+   3. CARDS
+   ───────────────────────────────────────────────────────── */
+.ios-card-standard {
+  background: var(--color-bg-secondary);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-sm);
+  padding: var(--space-5);
+  border: none;
+  transition: all var(--duration-base) var(--ease-ios);
+}
+
+.ios-card-inset {
+  background: var(--color-bg-tertiary);
+  border-radius: var(--radius-lg);
+  padding: var(--space-4);
+  box-shadow: none;
+  border: none;
+}
+
+.ios-card-elevated {
+  background: var(--color-bg-elevated);
+  border-radius: var(--radius-2xl);
+  box-shadow: var(--shadow-xl);
+  padding: var(--space-6);
+  border: none;
+}
+
+.ios-card-clickable { cursor: pointer; }
+.ios-card-clickable:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+}
+
+/* ─────────────────────────────────────────────────────────
+   4. FORM ELEMENTS
+   ───────────────────────────────────────────────────────── */
+.ios-input, .ios-textarea {
+  background: var(--color-bg-tertiary);
+  border: none;
+  border-radius: var(--radius-sm);
+  height: 44px;
+  padding: 0 var(--space-4);
+  font-size: var(--text-body);
+  font-family: var(--font-sans);
+  color: var(--color-label-primary);
+  transition: background var(--duration-fast) var(--ease-ios), box-shadow var(--duration-fast) var(--ease-ios);
+  width: 100%;
+  outline: none;
+}
+.ios-textarea {
+  height: auto;
+  min-height: 88px;
+  padding: var(--space-3) var(--space-4);
+  resize: vertical;
+}
+.ios-input:focus, .ios-textarea:focus {
+  background: #EAEAEF;
+  outline: none;
+  box-shadow: 0 0 0 4px var(--color-brand-glow);
+}
+.ios-input::placeholder, .ios-textarea::placeholder {
+  color: var(--color-label-tertiary);
+}
+
+.ios-select {
+  background: var(--color-bg-tertiary);
+  border: none;
+  border-radius: var(--radius-sm);
+  height: 44px;
+  padding: 0 var(--space-4);
+  font-size: var(--text-body);
+  font-family: var(--font-sans);
+  color: var(--color-label-primary);
+  transition: background var(--duration-fast) var(--ease-ios);
+  appearance: none;
+  width: 100%;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%23A0ADA3' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><polyline points='6 9 12 15 18 9'></polyline></svg>");
+  background-repeat: no-repeat;
+  background-position: right var(--space-3) center;
+  background-size: 16px;
+  padding-right: var(--space-10);
+  outline: none;
+}
+.ios-select:focus {
+  background-color: #EAEAEF;
+  outline: none;
+  box-shadow: 0 0 0 4px var(--color-brand-glow);
+}
+
+/* iOS Toggle Switch */
+.ios-toggle {
+  position: relative;
+  display: inline-block;
+  width: 51px;
+  height: 31px;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.ios-toggle input { opacity: 0; width: 0; height: 0; }
+.ios-toggle-slider {
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background-color: var(--color-label-quaternary);
+  transition: 200ms var(--ease-ios);
+  border-radius: 34px;
+}
+.ios-toggle-slider:before {
+  position: absolute;
+  content: "";
+  height: 27px;
+  width: 27px;
+  left: 2px;
+  bottom: 2px;
+  background-color: white;
+  transition: 200ms var(--ease-ios);
+  border-radius: 50%;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+}
+.ios-toggle input:checked + .ios-toggle-slider { background-color: var(--color-brand); }
+.ios-toggle input:checked + .ios-toggle-slider:before { transform: translateX(20px); }
+
+/* Field label */
+.ios-field-label {
+  font-size: var(--text-footnote);
+  font-weight: var(--weight-semibold);
+  color: var(--color-label-secondary);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-wide);
+  margin-bottom: var(--space-2);
+  display: block;
+}
+
+/* ─────────────────────────────────────────────────────────
+   5. TAGS / BADGES / CHIPS
+   ───────────────────────────────────────────────────────── */
+.ios-tag-base {
+  display: inline-flex;
+  align-items: center;
+  border-radius: var(--radius-full);
+  padding: 5px 12px;
+  font-size: var(--text-footnote);
+  font-weight: var(--weight-medium);
+  white-space: nowrap;
+}
+
+.ios-tag-default  { background: var(--color-bg-tertiary);    color: var(--color-label-secondary); }
+.ios-tag-brand    { background: var(--color-brand-tint);     color: var(--color-brand); }
+.ios-tag-amber    { background: var(--color-accent-tint);    color: var(--color-accent); }
+.ios-tag-success  { background: var(--color-success-tint);   color: var(--color-success); }
+.ios-tag-warning  { background: var(--color-warning-tint);   color: var(--color-warning); }
+.ios-tag-error    { background: var(--color-error-tint);     color: var(--color-error); }
+.ios-tag-info     { background: var(--color-info-tint);      color: var(--color-info); }
+
+/* Combine base with each variant */
+.ios-tag-default, .ios-tag-brand, .ios-tag-amber,
+.ios-tag-success, .ios-tag-warning, .ios-tag-error, .ios-tag-info {
+  display: inline-flex;
+  align-items: center;
+  border-radius: var(--radius-full);
+  padding: 5px 12px;
+  font-size: var(--text-footnote);
+  font-weight: var(--weight-medium);
+  white-space: nowrap;
+}
+
+/* ─────────────────────────────────────────────────────────
+   6. LISTS
+   ───────────────────────────────────────────────────────── */
+.ios-list-container {
+  background: var(--color-bg-secondary);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-sm);
+  padding: var(--space-4) var(--space-5);
+}
+
+.ios-list-item {
+  min-height: 44px;
+  padding: var(--space-3) 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.ios-list-separator {
+  height: 0.5px;
+  background: var(--color-separator);
+  margin: 0;
+}
+
+.ios-list-text-primary {
+  font-size: var(--text-body);
+  font-weight: var(--weight-regular);
+  color: var(--color-label-primary);
+}
+
+.ios-list-text-secondary {
+  font-size: var(--text-subhead);
+  font-weight: var(--weight-regular);
+  color: var(--color-label-secondary);
+}
+
+/* ─────────────────────────────────────────────────────────
+   7. SECTION STRUCTURE
+   ───────────────────────────────────────────────────────── */
+.ios-section {
+  padding: var(--space-24) var(--space-20);
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.ios-section-header { margin-bottom: var(--space-12); display: flex; flex-direction: column; }
+
+.ios-section-label {
+  font-size: var(--text-footnote);
+  font-weight: var(--weight-semibold);
+  color: var(--color-label-secondary);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-wide);
+  margin-bottom: var(--space-2);
+}
+
+.ios-section-title {
+  font-size: var(--text-title-1);
+  font-weight: var(--weight-bold);
+  color: var(--color-label-primary);
+  letter-spacing: var(--tracking-snug);
+  margin-bottom: 0;
+  line-height: var(--leading-tight);
+}
+
+.ios-section-subtitle {
+  font-size: var(--text-body);
+  font-weight: var(--weight-regular);
+  color: var(--color-label-secondary);
+  max-width: 560px;
+  margin-top: var(--space-4);
+  line-height: var(--leading-normal);
+}
+
+/* ─────────────────────────────────────────────────────────
+   8. MODALS / BOTTOM SHEETS
+   ───────────────────────────────────────────────────────── */
+.ios-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.4);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ios-modal-container {
+  background: var(--color-bg-secondary);
+  border-radius: var(--radius-2xl);
+  box-shadow: var(--shadow-xl);
+  padding: var(--space-6);
+  max-width: 500px;
+  width: 100%;
+  position: relative;
+}
+
+.ios-bottom-sheet {
+  border-radius: var(--radius-2xl) var(--radius-2xl) 0 0;
+  align-self: flex-end;
+  width: 100%;
+}
+
+.ios-bottom-sheet-handle {
+  width: 36px;
+  height: 4px;
+  background: var(--color-label-quaternary);
+  border-radius: var(--radius-full);
+  margin: 0 auto var(--space-5);
+}
+
+/* ─────────────────────────────────────────────────────────
+   9. EMPTY STATES
+   ───────────────────────────────────────────────────────── */
+.ios-empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: var(--space-10) var(--space-6);
+}
+
+.ios-empty-icon { font-size: 48px; color: var(--color-label-tertiary); }
+
+.ios-empty-title {
+  font-size: var(--text-title-3);
+  font-weight: var(--weight-semibold);
+  color: var(--color-label-primary);
+  margin-top: var(--space-4);
+}
+
+.ios-empty-body {
+  font-size: var(--text-body);
+  font-weight: var(--weight-regular);
+  color: var(--color-label-secondary);
+  max-width: 280px;
+  margin-top: var(--space-2);
+  line-height: var(--leading-normal);
+}
+
+.ios-empty-cta { margin-top: var(--space-5); }
+
+/* ─────────────────────────────────────────────────────────
+   10. LOADING / SKELETON
+   ───────────────────────────────────────────────────────── */
+.ios-skeleton {
+  background: linear-gradient(90deg,
+    var(--color-bg-tertiary) 25%,
+    var(--color-separator-opaque) 50%,
+    var(--color-bg-tertiary) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s ease-in-out infinite;
+  border-radius: var(--radius-sm);
+}
+
+@keyframes shimmer {
+  0%   { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+/* ─────────────────────────────────────────────────────────
+   11. TOAST
+   ───────────────────────────────────────────────────────── */
+.ios-toast {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--color-label-primary);
+  color: var(--color-label-inverted);
+  border-radius: var(--radius-full);
+  padding: 12px 20px;
+  font-size: var(--text-subhead);
+  font-weight: var(--weight-medium);
+  box-shadow: var(--shadow-lg);
+  z-index: 2000;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  animation: toastIn 300ms var(--ease-ios) forwards;
+  white-space: nowrap;
+}
+
+@keyframes toastIn {
+  from { transform: translate(-50%, 16px); opacity: 0; }
+  to   { transform: translate(-50%, 0); opacity: 1; }
+}
+
+/* ─────────────────────────────────────────────────────────
+   12. PAGE ENTRY & SCROLL REVEAL ANIMATIONS
+   ───────────────────────────────────────────────────────── */
+@keyframes pageEnter {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.ios-page-enter {
+  animation: pageEnter 0.4s var(--ease-ios) both;
+}
+
+.reveal {
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity 0.5s var(--ease-ios), transform 0.5s var(--ease-ios);
+}
+.reveal.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* ─────────────────────────────────────────────────────────
+   13. VOICE / COOKING VISUALIZER
+   ───────────────────────────────────────────────────────── */
+@keyframes voice-wave {
+  0%   { height: 6px; }
+  50%  { height: 24px; }
+  100% { height: 6px; }
+}
+
+.wave-bar { animation: voice-wave 0.8s ease-in-out infinite; }
+.wave-bar:nth-child(2) { animation-delay: 0.1s; }
+.wave-bar:nth-child(3) { animation-delay: 0.2s; }
+.wave-bar:nth-child(4) { animation-delay: 0.3s; }
+.wave-bar:nth-child(5) { animation-delay: 0.4s; }
+
+/* ─────────────────────────────────────────────────────────
+   14. RESPONSIVE MOBILE OVERRIDES
+   ───────────────────────────────────────────────────────── */
+@media (max-width: 768px) {
+  .ios-nav-header { padding: 0 var(--space-5); }
+  .ios-section { padding: var(--space-12) var(--space-5); }
+  .ios-section-title { font-size: var(--text-title-2); }
 }
