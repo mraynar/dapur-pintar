@@ -1,6 +1,9 @@
 import { GoogleGenerativeAI, SchemaType, type Schema } from '@google/generative-ai';
 
+export const maxDuration = 60;
+
 const apiKey = process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY;
+const GEMINI_MODELS = ['gemini-3.8-flash', 'gemini-3.5-flash', 'gemini-3.1-flash-lite'];
 
 const recipeSchema: Schema = {
   type: SchemaType.OBJECT,
@@ -66,20 +69,32 @@ export async function POST(request: Request) {
       return Response.json({ error: "Parameter 'locationContext' wajib dikirimkan dalam bentuk string." }, { status: 400 });
     }
 
-    const model = genAI.getGenerativeModel({
-      model: 'gemini-3.8-flash',
-      systemInstruction: `Anda adalah "DapurPintar", asisten masak AI khas Indonesia. Tugas Anda adalah membantu pengguna dengan menyarankan resep-resep masakan khas Indonesia menggunakan bahan-bahan yang mereka miliki serta menyesuaikannya dengan konteks lokasi daerah mereka. Respon Anda harus selalu mengikuti struktur JSON yang ditentukan.`,
-      generationConfig: {
-        responseMimeType: 'application/json',
-        responseSchema: recipeSchema,
-      },
-    });
+    let responseText: string | undefined;
+    let lastError: unknown;
 
-    const result = await model.generateContent(`Bahan-bahan yang tersedia: ${ingredients.join(", ")}. Konteks lokasi/daerah pengguna: ${locationContext}. Berikan rekomendasi resep masakan Indonesia yang lezat dan relevan.`);
-    const responseText = result.response.candidates?.[0]?.content?.parts?.[0]?.text;
+    for (const modelName of GEMINI_MODELS) {
+      try {
+        const model = genAI.getGenerativeModel({
+          model: modelName,
+          systemInstruction: `Anda adalah "DapurPintar", asisten masak AI khas Indonesia. Tugas Anda adalah membantu pengguna dengan menyarankan 3 resep masakan khas Indonesia menggunakan bahan-bahan yang mereka miliki serta menyesuaikannya dengan konteks lokasi daerah mereka. Respon Anda harus selalu mengikuti struktur JSON yang ditentukan.`,
+          generationConfig: {
+            responseMimeType: 'application/json',
+            responseSchema: recipeSchema,
+          },
+        });
+
+        const result = await model.generateContent(`Bahan-bahan yang tersedia: ${ingredients.join(", ")}. Konteks lokasi/daerah pengguna: ${locationContext}. Berikan 3 rekomendasi resep masakan Indonesia yang lezat, ringkas, dan relevan.`);
+        responseText = result.response.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (responseText) break;
+      } catch (err) {
+        lastError = err;
+        console.warn(`Model ${modelName} failed in /api/gemini:`, err);
+      }
+    }
 
     if (!responseText) {
-      return Response.json({ error: "Gagal mendapatkan respon dari model." }, { status: 500 });
+      const details = lastError instanceof Error ? lastError.message : "Gagal mendapatkan respon dari model.";
+      return Response.json({ error: "Server AI sedang sibuk. Silakan coba lagi.", details }, { status: 503 });
     }
 
     const resultData = JSON.parse(responseText);

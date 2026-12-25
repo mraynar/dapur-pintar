@@ -1,6 +1,9 @@
 import { GoogleGenAI, Type } from '@google/genai';
 
+export const maxDuration = 60;
+
 const apiKey = process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY;
+const GEMINI_VISION_MODELS = ["gemini-3.8-flash", "gemini-3.5-flash", "gemini-3.1-flash-lite"];
 
 const visionSchema = {
   type: Type.OBJECT,
@@ -50,29 +53,42 @@ export async function POST(request: Request) {
 
     const ai = new GoogleGenAI({ apiKey });
 
-    const response = await ai.models.generateContent({
-      model: "gemini-3.8-flash",
-      contents: [
-        {
-          inlineData: {
-            data: base64Data,
-            mimeType: mimeType,
-          },
-        },
-        "Identifikasi semua bahan makanan mentah, bumbu, sayuran, daging, atau bahan kuliner lain yang terlihat pada foto ini. Berikan hasilnya dalam bahasa Indonesia dalam daftar yang ringkas.",
-      ],
-      config: {
-        systemInstruction: "Anda adalah modul pengenalan bahan makanan dari AI DapurPintar. Tugas Anda hanya mendeteksi bahan makanan mentah dari gambar dan mengeluarkan daftarnya secara akurat. Hindari mendeteksi piring atau sendok sebagai bahan makanan.",
-        responseMimeType: "application/json",
-        responseSchema: visionSchema,
-      },
-    });
+    let responseText: string | undefined;
+    let lastError: unknown;
 
-    const responseText = response.text;
+    for (const modelName of GEMINI_VISION_MODELS) {
+      try {
+        const response = await ai.models.generateContent({
+          model: modelName,
+          contents: [
+            {
+              inlineData: {
+                data: base64Data,
+                mimeType: mimeType,
+              },
+            },
+            "Identifikasi semua bahan makanan mentah, bumbu, sayuran, daging, atau bahan kuliner lain yang terlihat pada foto ini. Berikan hasilnya dalam bahasa Indonesia dalam daftar yang ringkas.",
+          ],
+          config: {
+            systemInstruction: "Anda adalah modul pengenalan bahan makanan dari AI DapurPintar. Tugas Anda hanya mendeteksi bahan makanan mentah dari gambar dan mengeluarkan daftarnya secara akurat. Hindari mendeteksi piring atau sendok sebagai bahan makanan.",
+            responseMimeType: "application/json",
+            responseSchema: visionSchema,
+          },
+        });
+
+        responseText = response.text;
+        if (responseText) break;
+      } catch (err) {
+        lastError = err;
+        console.warn(`Vision model ${modelName} failed:`, err);
+      }
+    }
+
     if (!responseText) {
+      const details = lastError instanceof Error ? lastError.message : "Gagal mendeteksi bahan makanan dari gambar.";
       return Response.json(
-        { error: "Gagal mendeteksi bahan makanan dari gambar." },
-        { status: 500 }
+        { error: "Server AI sedang sibuk saat menganalisis gambar. Silakan coba lagi.", details },
+        { status: 503 }
       );
     }
 
