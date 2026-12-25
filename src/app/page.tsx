@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
+import { CulinaryBackgroundPattern } from "@/components/CulinaryBackgroundPattern";
 import {
   Sparkles,
   ChefHat,
@@ -121,7 +122,7 @@ export default function LandingPage() {
   ];
 
   return (
-    <div className="min-h-screen ios-page-enter" style={{ backgroundColor: "var(--color-bg-primary)", height: "100vh", overflowY: "scroll", scrollSnapType: "y mandatory" }}>
+    <div className="min-h-screen ios-page-enter" style={{ backgroundColor: "var(--color-bg-primary)" }}>
 
       {/* ── 1. NAVIGATION ── */}
       <header className="ios-nav-header">
@@ -152,8 +153,9 @@ export default function LandingPage() {
       </header>
 
       {/* ── 2. HERO ── */}
-      <section className="ios-section w-full" style={{ height: "100vh", overflow: "hidden", scrollSnapAlign: "start", display: "flex", flexDirection: "column", justifyContent: "center", alignItems: "center" }}>
-        <div className="grid lg:grid-cols-12" style={{ gap: "var(--space-12)", alignItems: "center" }}>
+      <section className="w-full relative overflow-hidden" style={{ padding: "40px 0 56px" }}>
+        <CulinaryBackgroundPattern />
+        <div className="ios-section relative z-10 grid lg:grid-cols-12" style={{ gap: "var(--space-12)", alignItems: "center" }}>
 
           {/* Left Text Panel */}
           <div className="lg:col-span-6 flex flex-col" style={{ gap: "var(--space-6)" }}>
@@ -283,8 +285,9 @@ export default function LandingPage() {
       </section>
 
       {/* ── 3. FEATURES ── */}
-      <section id="fitur" className="w-full" style={{ backgroundColor: "var(--color-bg-secondary)", borderTop: "0.5px solid var(--color-separator)", borderBottom: "0.5px solid var(--color-separator)", height: "100vh", overflow: "hidden", scrollSnapAlign: "start", display: "flex", flexDirection: "column", justifyContent: "center", alignItems: "center" }}>
-        <div className="ios-section reveal">
+      <section id="fitur" className="w-full relative overflow-hidden" style={{ backgroundColor: "var(--color-bg-secondary)", borderTop: "0.5px solid var(--color-separator)", borderBottom: "0.5px solid var(--color-separator)", padding: "56px 0" }}>
+        <CulinaryBackgroundPattern />
+        <div className="ios-section reveal relative z-10">
           <div className="ios-section-header">
             <span className="ios-section-label">Manfaat Masak</span>
             <h2 className="ios-section-title">Fitur Cerdas untuk Dapur Modern</h2>
@@ -313,9 +316,10 @@ export default function LandingPage() {
       </section>
 
       {/* ── 4. HOW IT WORKS ── */}
-      <section id="cara-kerja" className="w-full" style={{ backgroundColor: "var(--color-bg-primary)", borderBottom: "0.5px solid var(--color-separator)", height: "100vh", overflow: "hidden", scrollSnapAlign: "start", display: "flex", flexDirection: "column", justifyContent: "center", alignItems: "center" }}>
-        <div className="ios-section reveal">
-          <div className="ios-section-header" style={{ marginBottom: "var(--space-16)" }}>
+      <section id="cara-kerja" className="w-full relative overflow-hidden" style={{ backgroundColor: "var(--color-bg-primary)", borderBottom: "0.5px solid var(--color-separator)", padding: "56px 0" }}>
+        <CulinaryBackgroundPattern />
+        <div className="ios-section reveal relative z-10">
+          <div className="ios-section-header" style={{ marginBottom: "var(--space-8)" }}>
             <span className="ios-section-label">Alur Masak</span>
             <h2 className="ios-section-title">Cara Kerja DapurPintar</h2>
             <p className="ios-section-subtitle">
@@ -342,8 +346,9 @@ export default function LandingPage() {
       </section>
 
       {/* ── 5. TESTIMONIALS ── */}
-      <section id="testimoni" className="w-full" style={{ backgroundColor: "var(--color-bg-secondary)", borderBottom: "0.5px solid var(--color-separator)", height: "100vh", overflow: "hidden", scrollSnapAlign: "start", display: "flex", flexDirection: "column", justifyContent: "center", alignItems: "center" }}>
-        <div className="ios-section reveal">
+      <section id="testimoni" className="w-full relative overflow-hidden" style={{ backgroundColor: "var(--color-bg-secondary)", borderBottom: "0.5px solid var(--color-separator)", padding: "56px 0" }}>
+        <CulinaryBackgroundPattern />
+        <div className="ios-section reveal relative z-10">
           <div className="ios-section-header">
             <span className="ios-section-label">Ulasan Pengguna</span>
             <h2 className="ios-section-title">Kata Mereka Tentang Kami</h2>
@@ -379,8 +384,9 @@ export default function LandingPage() {
       </section>
 
       {/* ── 6. FAQ ── */}
-      <section id="faq" className="w-full" style={{ backgroundColor: "var(--color-bg-primary)", borderBottom: "0.5px solid var(--color-separator)", height: "100vh", overflow: "hidden", scrollSnapAlign: "start", display: "flex", flexDirection: "column", justifyContent: "center", alignItems: "center" }}>
-        <div className="ios-section reveal" style={{ maxWidth: "800px" }}>
+      <section id="faq" className="w-full relative overflow-hidden" style={{ backgroundColor: "var(--color-bg-primary)", borderBottom: "0.5px solid var(--color-separator)", padding: "56px 0" }}>
+        <CulinaryBackgroundPattern />
+        <div className="ios-section reveal relative z-10" style={{ maxWidth: "800px" }}>
           <div className="ios-section-header" style={{ textAlign: "center", alignItems: "center" }}>
             <span className="ios-section-label">FAQ Bantuan</span>
             <h2 className="ios-section-title">Tanya Jawab</h2>
@@ -414,8 +420,9 @@ export default function LandingPage() {
       </section>
 
       {/* ── 7. CTA BANNER ── */}
-      <section className="w-full" style={{ backgroundColor: "var(--color-bg-secondary)", height: "100vh", overflow: "hidden", scrollSnapAlign: "start", display: "flex", flexDirection: "column", justifyContent: "center", alignItems: "center" }}>
-        <div className="ios-section reveal">
+      <section className="w-full relative overflow-hidden" style={{ backgroundColor: "var(--color-bg-secondary)", padding: "48px 0" }}>
+        <CulinaryBackgroundPattern />
+        <div className="ios-section reveal relative z-10">
           <div className="ios-card-elevated flex flex-col items-center text-center relative overflow-hidden" style={{ padding: "var(--space-10) var(--space-8)", backgroundColor: "var(--color-label-primary)", color: "var(--color-label-inverted)" }}>
             <div className="absolute top-0 right-0 w-80 h-80 rounded-full blur-3xl opacity-20 pointer-events-none" style={{ backgroundColor: "var(--color-brand)" }} />
             <div className="absolute bottom-0 left-0 w-80 h-80 rounded-full blur-3xl opacity-10 pointer-events-none" style={{ backgroundColor: "var(--color-accent)" }} />
@@ -438,8 +445,8 @@ export default function LandingPage() {
       </section>
 
       {/* ── 8. FOOTER ── */}
-      <footer className="w-full" style={{ backgroundColor: "var(--color-bg-secondary)", borderTop: "0.5px solid var(--color-separator)", height: "100vh", overflow: "hidden", scrollSnapAlign: "start", display: "flex", flexDirection: "column", justifyContent: "center", alignItems: "center" }}>
-        <div className="ios-section grid grid-cols-2 md:grid-cols-5" style={{ gap: "var(--space-8)", marginBottom: "var(--space-12)" }}>
+      <footer className="w-full" style={{ backgroundColor: "var(--color-bg-secondary)", borderTop: "0.5px solid var(--color-separator)", padding: "48px 0 32px" }}>
+        <div className="ios-section grid grid-cols-2 md:grid-cols-5" style={{ gap: "var(--space-8)", marginBottom: "var(--space-8)" }}>
 
           <div className="col-span-2 flex flex-col" style={{ gap: "var(--space-4)" }}>
             <div className="flex items-center gap-2.5">
