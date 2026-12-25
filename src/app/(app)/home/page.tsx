@@ -18,8 +18,37 @@ import {
   X,
   Store,
   Heart,
-  Loader
+  Loader,
+  Mic,
+  MicOff
 } from "lucide-react";
+
+interface SpeechRecognitionEventLike {
+  results: {
+    length: number;
+    [index: number]: {
+      [index: number]: {
+        transcript: string;
+      };
+    };
+  };
+}
+
+interface SpeechRecognitionInstance {
+  continuous: boolean;
+  interimResults: boolean;
+  lang: string;
+  onresult: ((event: SpeechRecognitionEventLike) => void) | null;
+  onerror: (() => void) | null;
+  onend: (() => void) | null;
+  start: () => void;
+  stop: () => void;
+}
+
+interface WindowWithSpeechRecognition extends Window {
+  SpeechRecognition?: new () => SpeechRecognitionInstance;
+  webkitSpeechRecognition?: new () => SpeechRecognitionInstance;
+}
 
 export default function HomePage() {
   const {
@@ -44,8 +73,10 @@ export default function HomePage() {
   const [errorMsg, setErrorMsg] = useState("");
   const [geoLoading, setGeoLoading] = useState(false);
   const [locationData, setLocationData] = useState<LocationData | null>(null);
+  const [isListeningVoice, setIsListeningVoice] = useState(false);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const voiceRecognitionRef = useRef<SpeechRecognitionInstance | null>(null);
 
   const getGreeting = () => {
     const hr = new Date().getHours();
@@ -88,6 +119,66 @@ export default function HomePage() {
   };
 
   const handlePhotoClick = () => fileInputRef.current?.click();
+
+  useEffect(() => {
+    return () => {
+      try {
+        voiceRecognitionRef.current?.stop();
+      } catch {
+        // Ignore cleanup errors
+      }
+    };
+  }, []);
+
+  const toggleVoiceInput = () => {
+    if (typeof window === "undefined") return;
+    if (isListeningVoice) {
+      try {
+        voiceRecognitionRef.current?.stop();
+      } catch {
+        // Ignore stop errors
+      }
+      setIsListeningVoice(false);
+      return;
+    }
+
+    const win = window as WindowWithSpeechRecognition;
+    const SpeechRecognition = win.SpeechRecognition || win.webkitSpeechRecognition;
+    if (!SpeechRecognition) {
+      setErrorMsg("Browser Anda belum mendukung fitur mikrofon input suara.");
+      return;
+    }
+
+    setErrorMsg("");
+    const rec = new SpeechRecognition();
+    rec.lang = "id-ID";
+    rec.continuous = false;
+    rec.interimResults = false;
+
+    rec.onresult = (event: SpeechRecognitionEventLike) => {
+      const spoken = event.results[event.results.length - 1]?.[0]?.transcript || "";
+      const parsed = spoken
+        .split(/,|\bdan\b|\bserta\b/i)
+        .map((item) => item.trim())
+        .filter(Boolean);
+      parsed.forEach((item) => addIngredient(item, "voice"));
+    };
+    rec.onerror = () => {
+      setIsListeningVoice(false);
+      setErrorMsg("Gagal mengenali suara. Pastikan izin mikrofon aktif.");
+    };
+    rec.onend = () => {
+      setIsListeningVoice(false);
+    };
+
+    voiceRecognitionRef.current = rec;
+    try {
+      rec.start();
+      setIsListeningVoice(true);
+    } catch {
+      setIsListeningVoice(false);
+    }
+  };
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = e.target.files;
@@ -182,8 +273,15 @@ export default function HomePage() {
       {/* ── Grid Layout ── */}
       <div className="grid md:grid-cols-12" style={{ gap: "var(--space-6)", alignItems: "start" }}>
 
-        {/* LEFT: Ingredients Input */}
-        <div className="md:col-span-5 flex flex-col" style={{ gap: "var(--space-6)" }}>
+        {/* LEFT / WIDE: Ingredients Input + Location Market */}
+        <div
+          className={
+            loadingRecipes || recipes.length > 0
+              ? "md:col-span-5 flex flex-col"
+              : "md:col-span-12 grid md:grid-cols-2"
+          }
+          style={{ gap: "var(--space-6)", alignItems: "start" }}
+        >
           <div className="ios-card-standard flex flex-col" style={{ gap: "var(--space-5)" }}>
             <div className="flex items-center" style={{ gap: "var(--space-2)" }}>
               <Utensils className="w-4 h-4" style={{ color: "var(--color-brand)" }} />
@@ -191,7 +289,7 @@ export default function HomePage() {
             </div>
 
             <p style={{ fontSize: "var(--text-footnote)", color: "var(--color-label-secondary)", lineHeight: "var(--leading-normal)" }}>
-              Tulis bahan yang tersedia di dapurmu atau unggah foto isi kulkas untuk deteksi instan.
+              Tulis bahan, ucapkan lewat mikrofon, atau unggah foto isi kulkas untuk deteksi instan.
             </p>
 
             {/* Input Form */}
@@ -228,6 +326,26 @@ export default function HomePage() {
 
               <button
                 type="button"
+                onClick={toggleVoiceInput}
+                className="ios-btn-secondary"
+                style={{
+                  height: "44px",
+                  width: "44px",
+                  padding: "0",
+                  borderRadius: "var(--radius-sm)",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  backgroundColor: isListeningVoice ? "var(--color-error-tint)" : undefined,
+                  color: isListeningVoice ? "var(--color-error)" : undefined,
+                }}
+                title={isListeningVoice ? "Hentikan Input Suara" : "Sebutkan Bahan via Mikrofon"}
+              >
+                {isListeningVoice ? <MicOff className="w-4 h-4 animate-pulse" /> : <Mic className="w-4 h-4" />}
+              </button>
+
+              <button
+                type="button"
                 onClick={handlePhotoClick}
                 className="ios-btn-secondary"
                 style={{ height: "44px", width: "44px", padding: "0", borderRadius: "var(--radius-sm)", display: "flex", alignItems: "center", justifyContent: "center" }}
@@ -238,6 +356,14 @@ export default function HomePage() {
 
               <input type="file" ref={fileInputRef} onChange={handleFileChange} accept="image/*" className="hidden" />
             </form>
+
+            {/* Voice Loader */}
+            {isListeningVoice && (
+              <div className="ios-tag-brand flex items-center" style={{ width: "100%", borderRadius: "var(--radius-md)", padding: "var(--space-3)", gap: "var(--space-2)" }}>
+                <Mic className="w-4 h-4 animate-pulse" style={{ color: "var(--color-brand)" }} />
+                <span style={{ fontSize: "var(--text-footnote)", fontWeight: "var(--weight-medium)" }}>Mendengarkan... sebutkan bahan makanan Anda.</span>
+              </div>
+            )}
 
             {/* Scan Loader */}
             {isScanning && (
@@ -351,7 +477,8 @@ export default function HomePage() {
           )}
         </div>
 
-        {/* RIGHT: AI Recipe Results */}
+        {/* RIGHT: AI Recipe Results (hanya tampil saat loading atau sudah ada hasil) */}
+        {(loadingRecipes || recipes.length > 0) && (
         <div className="md:col-span-7 flex flex-col" style={{ gap: "var(--space-4)" }}>
           <div className="flex justify-between items-center">
             <h2 className="flex items-center gap-2" style={{ fontSize: "var(--text-title-3)", fontWeight: "var(--weight-semibold)", color: "var(--color-label-primary)" }}>
@@ -379,17 +506,6 @@ export default function HomePage() {
                   </div>
                 </div>
               ))}
-            </div>
-          )}
-
-          {/* Empty State */}
-          {!loadingRecipes && recipes.length === 0 && (
-            <div className="ios-card-standard ios-empty-state" style={{ gap: "var(--space-4)" }}>
-              <ChefHat className="w-12 h-12" style={{ color: "var(--color-label-tertiary)" }} />
-              <h3 className="ios-empty-title">Mau Masak Apa Hari Ini?</h3>
-              <p className="ios-empty-body">
-                Masukkan bahan makanan yang Anda miliki di sebelah kiri, kemudian klik tombol <strong>Cari Resep AI</strong> untuk menyusun resep khas Indonesia secara otomatis.
-              </p>
             </div>
           )}
 
@@ -458,6 +574,7 @@ export default function HomePage() {
             </div>
           )}
         </div>
+        )}
       </div>
 
       {/* Recipe Detail Modal */}
