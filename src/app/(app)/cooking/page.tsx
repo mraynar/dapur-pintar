@@ -199,7 +199,7 @@ export default function CookingPage() {
     >
       {/* ── Top Floating HUD ── */}
       <div
-        className="absolute top-4 left-6 right-6 z-20 flex justify-between items-center px-6 py-4"
+        className="absolute top-3 left-3 right-3 md:top-4 md:left-6 md:right-6 z-20 flex justify-between items-center px-4 py-3 md:px-6 md:py-4"
         style={{
           borderRadius: "var(--radius-xl)",
           backgroundColor: "rgba(255,255,255,0.88)",

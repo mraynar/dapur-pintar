@@ -192,6 +192,8 @@
     color: var(--color-label-primary);
     font-size: var(--text-body);
     line-height: var(--leading-normal);
+    overflow-x: hidden;
+    max-width: 100%;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     font-feature-settings: "kern" 1;
@@ -328,6 +330,8 @@
   outline: none;
   text-decoration: none;
   font-family: var(--font-sans);
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 .ios-btn-ghost:hover { background: rgba(0,0,0,0.05); }
 
@@ -380,6 +384,8 @@
   justify-content: center;
   text-decoration: none;
   font-family: var(--font-sans);
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 .ios-btn-pill-cta:hover { background: var(--color-brand-hover); color: var(--color-label-inverted); }
 
@@ -781,7 +787,11 @@
    14. RESPONSIVE MOBILE OVERRIDES
    ───────────────────────────────────────────────────────── */
 @media (max-width: 768px) {
-  .ios-nav-header { padding: 0 var(--space-5); }
-  .ios-section { padding: var(--space-12) var(--space-5); }
-  .ios-section-title { font-size: var(--text-title-2); }
+  .ios-nav-header { padding: 0 var(--space-4); height: 60px; }
+  .ios-nav-brand-name { font-size: 16px; }
+  .ios-btn-pill-cta { height: 34px; padding: 0 12px; font-size: 13px; }
+  .ios-btn-ghost.ios-btn-small { height: 34px; padding: 0 10px; font-size: 13px !important; }
+  .ios-section { padding: var(--space-8) var(--space-4); }
+  .ios-section-title { font-size: 24px !important; line-height: 1.2 !important; }
+  .ios-section-subtitle { font-size: 15px !important; }
 }

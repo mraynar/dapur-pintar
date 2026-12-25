@@ -93,7 +93,7 @@ export default function LoginPage() {
         {/* ── BACK BUTTON ── */}
         <Link 
           href="/" 
-          className="absolute top-6 left-6 z-50 flex items-center gap-2 px-4 py-2 rounded-full border bg-transparent text-[var(--color-label-primary)] border-[var(--color-separator)] md:text-white md:border-white/30 hover:opacity-80 transition-opacity" 
+          className="absolute top-4 left-4 md:top-6 md:left-6 z-50 flex items-center gap-2 px-4 py-2 rounded-full border bg-transparent text-[var(--color-label-primary)] border-[var(--color-separator)] md:text-white md:border-white/30 hover:opacity-80 transition-opacity" 
           style={{ textDecoration: "none" }}
         >
           <ArrowLeft className="w-4 h-4" />
@@ -193,7 +193,7 @@ export default function LoginPage() {
         {/* ── RIGHT PANEL (Form Side) ── */}
         <div
           style={{ backgroundColor: "var(--color-bg-primary)" }}
-          className="flex flex-col justify-center items-center px-6 py-8 md:px-12 md:py-10 overflow-y-auto"
+          className="flex flex-col justify-center items-center px-6 pt-16 pb-8 md:px-12 md:py-10 overflow-y-auto"
         >
 
           <div style={{ width: "100%", maxWidth: "380px" }}>

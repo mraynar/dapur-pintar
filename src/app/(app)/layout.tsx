@@ -199,14 +199,9 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
       {/* ── MAIN CONTENT ── */}
       <main
         style={{
-          flex: 1,
-          overflowY: "auto" as const,
-          padding: "40px 48px",
           backgroundColor: "var(--color-bg-primary)",
-          minWidth: 0,
-          paddingBottom: "80px"
         }}
-        className="md:pb-10"
+        className="flex-1 min-w-0 overflow-y-auto px-4 pt-5 pb-24 md:px-12 md:py-10"
       >
         {children}
       </main>
@@ -215,8 +210,8 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
       <nav
         className="md:hidden fixed bottom-0 left-0 right-0 flex justify-around items-center z-40"
         style={{
-          padding: "8px 16px",
-          backgroundColor: "rgba(242,242,247,0.92)",
+          padding: "6px 8px max(8px, env(safe-area-inset-bottom))",
+          backgroundColor: "rgba(242,242,247,0.94)",
           backdropFilter: "blur(20px) saturate(180%)",
           WebkitBackdropFilter: "blur(20px) saturate(180%)",
           borderTop: "0.5px solid var(--color-separator)"

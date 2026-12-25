@@ -142,7 +142,7 @@ export default function LandingPage() {
           <a href="#faq" className="ios-nav-link">FAQ</a>
         </nav>
 
-        <div className="flex items-center" style={{ gap: "var(--space-3)" }}>
+        <div className="flex items-center shrink-0" style={{ gap: "var(--space-2)" }}>
           <Link href="/auth/login" className="ios-btn-ghost ios-btn-small" style={{ fontSize: "15px", fontWeight: "var(--weight-semibold)" }}>
             Masuk
           </Link>
@@ -153,18 +153,18 @@ export default function LandingPage() {
       </header>
 
       {/* ── 2. HERO ── */}
-      <section className="w-full relative overflow-hidden" style={{ padding: "40px 0 56px" }}>
+      <section className="w-full relative overflow-hidden py-4 md:py-10">
         <CulinaryBackgroundPattern />
-        <div className="ios-section relative z-10 grid lg:grid-cols-12" style={{ gap: "var(--space-12)", alignItems: "center" }}>
+        <div className="ios-section relative z-10 grid lg:grid-cols-12" style={{ gap: "var(--space-8)", alignItems: "center" }}>
 
           {/* Left Text Panel */}
-          <div className="lg:col-span-6 flex flex-col" style={{ gap: "var(--space-6)" }}>
-            <div className="self-start ios-tag-brand">
-              <Sparkles className="w-3.5 h-3.5" style={{ color: "var(--color-brand)", marginRight: "var(--space-2)" }} />
-              <span>Google JuaraVibeCoding 2026 Project</span>
+          <div className="lg:col-span-6 flex flex-col min-w-0" style={{ gap: "var(--space-5)" }}>
+            <div className="self-start ios-tag-brand max-w-full">
+              <Sparkles className="w-3.5 h-3.5 shrink-0" style={{ color: "var(--color-brand)", marginRight: "var(--space-2)" }} />
+              <span className="truncate">Google JuaraVibeCoding 2026 Project</span>
             </div>
 
-            <h1 className="ios-section-title" style={{ fontSize: "var(--text-large-title)" }}>
+            <h1 className="ios-section-title text-[28px] md:text-[34px]">
               Dari bahan seadanya,<br />
               jadi hidangan <span style={{ color: "var(--color-brand)" }}>istimewa</span>.
             </h1>
@@ -195,8 +195,8 @@ export default function LandingPage() {
           </div>
 
           {/* Right: App Mockup Card */}
-          <div className="lg:col-span-6 flex justify-center">
-            <div className="w-full max-w-lg ios-card-elevated flex flex-col" style={{ gap: "var(--space-4)", padding: "var(--space-6)" }}>
+          <div className="lg:col-span-6 flex justify-center min-w-0">
+            <div className="w-full max-w-lg ios-card-elevated flex flex-col" style={{ gap: "var(--space-4)", padding: "var(--space-5)" }}>
 
               {/* Fake Browser Bar */}
               <div className="flex items-center justify-between" style={{ paddingBottom: "var(--space-3)", borderBottom: "0.5px solid var(--color-separator)" }}>
