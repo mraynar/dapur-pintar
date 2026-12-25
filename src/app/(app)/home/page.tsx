@@ -270,25 +270,17 @@ export default function HomePage() {
         </div>
       </div>
 
-      {/* ── Grid Layout ── */}
-      <div className="grid md:grid-cols-12" style={{ gap: "var(--space-6)", alignItems: "start" }}>
-
-        {/* LEFT / WIDE: Ingredients Input + Location Market */}
+      {/* ── Top 2 Cards (Always side-by-side, equal height) ── */}
+      <div className="flex flex-col" style={{ gap: "var(--space-8)" }}>
         <div
-          className={
-            loadingRecipes || recipes.length > 0
-              ? "md:col-span-5 flex flex-col"
-              : "md:col-span-12 grid md:grid-cols-2"
-          }
+          className="grid md:grid-cols-2"
           style={{
             gap: "var(--space-6)",
-            alignItems: loadingRecipes || recipes.length > 0 ? "start" : "stretch",
+            alignItems: "stretch",
           }}
         >
           <div
-            className={`ios-card-standard flex flex-col justify-between ${
-              loadingRecipes || recipes.length > 0 ? "" : "h-full"
-            }`}
+            className="ios-card-standard flex flex-col justify-between h-full"
             style={{ gap: "var(--space-5)" }}
           >
             <div className="flex items-center" style={{ gap: "var(--space-2)" }}>
@@ -450,9 +442,7 @@ export default function HomePage() {
           {/* Location Market Card */}
           {locationData && (
             <div
-              className={`ios-card-standard flex flex-col justify-between ${
-                loadingRecipes || recipes.length > 0 ? "" : "h-full"
-              }`}
+              className="ios-card-standard flex flex-col justify-between h-full"
               style={{ gap: "var(--space-4)" }}
             >
               <div className="flex items-center" style={{ gap: "var(--space-2)" }}>
@@ -490,9 +480,9 @@ export default function HomePage() {
           )}
         </div>
 
-        {/* RIGHT: AI Recipe Results (hanya tampil saat loading atau sudah ada hasil) */}
+        {/* BOTTOM: AI Recipe Results (tampil di bawah kedua card) */}
         {(loadingRecipes || recipes.length > 0) && (
-        <div className="md:col-span-7 flex flex-col" style={{ gap: "var(--space-4)" }}>
+        <div className="flex flex-col" style={{ gap: "var(--space-4)" }}>
           <div className="flex justify-between items-center">
             <h2 className="flex items-center gap-2" style={{ fontSize: "var(--text-title-3)", fontWeight: "var(--weight-semibold)", color: "var(--color-label-primary)" }}>
               <ChefHat className="w-5 h-5" style={{ color: "var(--color-brand)" }} />
